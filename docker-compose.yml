@@ -1,0 +1,26 @@
+name: transactions-api-spring
+
+services:
+  transactions-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: transactions-api-spring:latest
+    container_name: transactions-api-spring
+    ports:
+      - "${API_PORT:-8090}:8090"
+    environment:
+      # Set to "false" to start with an empty database
+      APP_SEED_ENABLED: "true"
+    volumes:
+      - transactions-data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8090/actuator/health/readiness"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  transactions-data:
